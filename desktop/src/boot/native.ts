@@ -1,5 +1,6 @@
 import { defineBoot } from "#q-app/wrappers";
 import { isMobile } from "@/lib/platform";
+import { initLocalStream } from "@/lib/stream";
 
 function isEditable(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
@@ -7,8 +8,9 @@ function isEditable(target: EventTarget | null): boolean {
   return Boolean(el.closest("input, textarea, [contenteditable='true']"));
 }
 
-export default defineBoot(() => {
+export default defineBoot(async () => {
   document.documentElement.classList.toggle("mobile", isMobile);
+  if (isMobile) await initLocalStream();
 
   document.addEventListener(
     "contextmenu",

@@ -70,4 +70,16 @@ html.mobile {
   .home-card-play, .card-play { opacity: 1; transform: none; }
   .card-pin { opacity: 1; }
   .home-page { height: calc(100vh - 170px); }
+
+  /* карточки всегда по две в ряд */
+  .home-content { padding: 16px 10px 24px; }
+  .row:has(> .col-auto > .card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+  }
+  .row:has(> .col-auto > .card) > .col-auto { min-width: 0; padding: 0; }
+  .row > .col-auto > .card.card { width: 100% !important; }
+  .m-btn { flex: 0 0 auto; }
 }

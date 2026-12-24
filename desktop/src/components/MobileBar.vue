@@ -15,6 +15,9 @@
           </div>
         </div>
       </div>
+      <button class="m-btn" aria-label="Предыдущий" @click="player.prev()">
+        <Icon name="prev" :size="22" />
+      </button>
       <button class="m-btn" aria-label="Пауза или играть" @click="player.toggle()">
         <Icon :name="player.isPlaying ? 'pause' : 'play'" :size="24" />
       </button>
@@ -37,12 +40,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch } from "vue";
+import { invoke } from "@tauri-apps/api/core";
+import { onBackButtonPress } from "@tauri-apps/api/app";
+import { Notify } from "quasar";
+import { computed, onBeforeUnmount, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import ArtistsLine from "@/components/ArtistsLine.vue";
 import Icon from "@/components/Icon.vue";
 import { ensureAiArtists, isAiArtist } from "@/lib/aiTag";
 import { useLibraryStore } from "@/stores/library";
+import { usePanelsStore } from "@/stores/panels";
 import { usePlayerStore } from "@/stores/player/index";
 import { useUiStore } from "@/stores/ui/index";
 
@@ -51,6 +58,31 @@ const router = useRouter();
 const player = usePlayerStore();
 const library = useLibraryStore();
 const ui = useUiStore();
+const panels = usePanelsStore();
+
+// «Назад»: закрыть то, что открыто, потом на прошлый экран,
+// с главного выход только по двойному жесту
+let lastBack = 0;
+let backListener: { unregister: () => Promise<void> } | null = null;
+
+function onBack() {
+  if (player.showLyrics) player.toggleLyrics();
+  else if (player.fullscreen) player.closeFullscreen();
+  else if (panels.queueOpen) panels.queueOpen = false;
+  else if (route.path !== "/") {
+    if (window.history.state?.back) router.back();
+    else void router.push("/");
+  } else if (Date.now() - lastBack < 2000) void invoke("quit_app");
+  else {
+    lastBack = Date.now();
+    Notify.create({ message: "Проведите ещё раз, чтобы выйти", timeout: 1800 });
+  }
+}
+
+onMounted(async () => {
+  backListener = await onBackButtonPress(onBack);
+});
+onBeforeUnmount(() => void backListener?.unregister());
 
 // на ПК это делает PlayerBar, которого на телефоне нет:
 // без bind() не обновляются позиция и состояние плеера

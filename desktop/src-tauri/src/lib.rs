@@ -6,6 +6,7 @@ mod hotkeys;
 mod lrclib;
 #[cfg_attr(mobile, path = "mini_mobile.rs")]
 mod mini;
+mod local_stream;
 mod oauth;
 mod presence;
 mod proxy;
@@ -124,6 +125,7 @@ pub fn run() {
             presence::clear_discord_presence,
             presence::discord_presence_status,
             presence::reconnect_discord_presence,
+            local_stream::stream_base,
             tray::set_close_to_tray,
             tray::set_tray_tooltip,
             tray::hide_to_tray,

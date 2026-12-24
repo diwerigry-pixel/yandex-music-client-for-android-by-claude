@@ -106,7 +106,7 @@ fn remember_meta(url: &str, total: usize, mime: &str) {
     }
 }
 
-fn percent_decode(input: &str) -> String {
+pub(crate) fn percent_decode(input: &str) -> String {
     let bytes = input.as_bytes();
     let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -355,7 +355,7 @@ pub async fn warm(target: String) {
     );
 }
 
-async fn fetch(target: String, range: Option<String>) -> Response<Vec<u8>> {
+pub(crate) async fn fetch(target: String, range: Option<String>) -> Response<Vec<u8>> {
     if !target.starts_with("https://") && !target.starts_with("http://") {
         return empty(400);
     }
