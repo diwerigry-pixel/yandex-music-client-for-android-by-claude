@@ -100,7 +100,7 @@
     </q-header>
 
     <q-drawer
-      v-if="!panels.hidden && !panels.mini"
+      v-if="!isMobile && !panels.hidden && !panels.mini"
       :model-value="true"
       show-if-above
       side="left"
@@ -271,7 +271,7 @@
       v-model="rightPanel"
       side="right"
       :width="300"
-      :breakpoint="0"
+      :breakpoint="isMobile ? 9999 : 0"
       class="rightbar"
     >
       <div class="column full-height" style="overflow: hidden">
@@ -387,7 +387,8 @@
       v-if="!panels.hidden && !panels.mini"
       style="background: var(--bg); border-top: 1px solid var(--line)"
     >
-      <PlayerBar />
+      <MobileBar v-if="isMobile" />
+      <PlayerBar v-else />
     </q-footer>
 
     <MiniPlayer v-if="panels.mini && !panels.hidden" />
@@ -415,6 +416,8 @@ import Icon from "@/components/Icon.vue";
 import FullscreenPlayer from "@/components/FullscreenPlayer.vue";
 import LyricsPanel from "@/components/LyricsPanel.vue";
 import MiniPlayer from "@/components/MiniPlayer.vue";
+import MobileBar from "@/components/MobileBar.vue";
+import { isMobile } from "@/lib/platform";
 import PlayerBar from "@/components/PlayerBar.vue";
 import TogetherDock from "@/components/together/TogetherDock.vue";
 import TrackLyricsDialog from "@/components/TrackLyricsDialog.vue";
@@ -497,12 +500,16 @@ const rightPanel = computed({
 
 const lyricsVisible = computed(() => player.showLyrics && !!player.current);
 
-const lyricsBox = computed(() => ({
-  top: "40px",
-  bottom: "77px",
-  left: `${ui.settings.sidebarWidth}px`,
-  right: rightPanel.value ? "300px" : "0px",
-}));
+const lyricsBox = computed(() =>
+  isMobile
+    ? undefined
+    : {
+        top: "40px",
+        bottom: "77px",
+        left: `${ui.settings.sidebarWidth}px`,
+        right: rightPanel.value ? "300px" : "0px",
+      },
+);
 
 const nav = [
   { to: "/", label: "Главное", icon: "home" },
@@ -635,6 +642,7 @@ const hotkeyHandlers = {
 };
 
 onMounted(() => {
+  if (isMobile) panels.queueOpen = false;
   hotkeys.load();
   bindLocalHotkeys((signature) => hotkeys.resolve(signature), hotkeyHandlers);
   void bindGlobalHotkeyEvents(hotkeyHandlers);

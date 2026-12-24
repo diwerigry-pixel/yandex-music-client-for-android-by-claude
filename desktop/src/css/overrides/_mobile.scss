@@ -1,0 +1,63 @@
+html.mobile {
+  -webkit-tap-highlight-color: transparent;
+  --page-padding: 14px;
+
+  .topbar { padding-top: env(safe-area-inset-top, 0px); background: var(--bg); }
+  .win-controls, .account-name, .account-chevron, .topbar-drag-space { display: none !important; }
+  .topbar-search-wrap { flex: 1; min-width: 0; }
+  .searchbar { width: 100%; }
+
+  /* страницы и шапки */
+  .scroll-page-inner { padding: 16px 14px 24px; }
+  .playlist-page { padding: 14px 10px 0; }
+  .q-page.q-pa-xl { padding: 14px !important; }
+  .page-head { flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+  .head-cover { width: 46vw; max-width: 200px; }
+  .head-info { width: 100%; }
+  .head-title { font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+  .head-actions, .head-chips, .head-meta { justify-content: center; flex-wrap: wrap; }
+  .section-head { flex-wrap: wrap; gap: 8px; }
+  .playlist-toolbar { flex-wrap: wrap; gap: 8px; }
+  .playlist-filter { width: 100%; }
+
+  /* список треков: крупнее, без лишних колонок */
+  .row-track { height: 60px; gap: 10px; padding: 0 4px; }
+  .row-track > div:has(> .num-play), .row-track .duration, .row-track-dots { display: none; }
+  .row-track .cover { width: 46px !important; height: 46px !important; }
+  .row-track .actions { width: auto; }
+  .row-track .actions .icon-btn { width: 40px; height: 40px; }
+  .select-float { bottom: 130px; max-width: calc(100vw - 20px); }
+
+  /* сетки */
+  .wave-pick-grid, .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wave-hero { flex-direction: column; align-items: center; text-align: center; }
+  .wave-hero-row { justify-content: center; flex-wrap: wrap; }
+  .wave-stations-arrow { display: none; }
+
+  /* настройки: разделы сверху горизонтальной лентой */
+  .settings-page { flex-direction: column; }
+  .settings-nav { width: 100%; flex: 0 0 auto; padding: 10px 14px; }
+  .settings-nav-title, .settings-nav-group-title, .settings-nav-hits, .settings-nav-divider { display: none; }
+  .settings-nav-list { flex: 0 0 auto; flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: 6px; }
+  .settings-nav-group { flex-direction: row; flex: 0 0 auto; margin: 0; padding: 0; }
+  .settings-nav-item { flex: 0 0 auto; white-space: nowrap; }
+  .settings-scroll { flex: 1; min-height: 0; padding-left: 14px; padding-right: 14px; }
+
+  /* диалоги и меню */
+  .picker-modal, .app-modal, .info-card { max-width: 94vw; }
+  .menu-item { min-height: 44px; }
+
+  /* текст песни: одна колонка, без большой обложки */
+  .lyrics-wrap { left: 0; right: 0; top: 0; bottom: 0; padding-top: env(safe-area-inset-top, 0px); }
+  .lyrics-toolbar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .lyrics-toolbar .lyrics-track { display: none; }
+  .lyrics-stage { grid-template-columns: minmax(0, 1fr); }
+  .lyrics-artwork-column { display: none; }
+
+  /* полноэкранный плеер */
+  .fs-top { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .fs-stage, .fs-player.with-queue .fs-stage { padding: 10px 20px 32px; }
+  .fs-art { width: min(86vw, 52vh); height: min(86vw, 52vh); }
+  /* на телефоне нет наведения: кнопки плеера видны всегда */
+  .fs-art-hover { opacity: 1 !important; pointer-events: auto !important; background: rgba(0, 0, 0, 0.3); }
+}

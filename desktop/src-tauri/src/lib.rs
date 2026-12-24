@@ -1,8 +1,10 @@
 mod commands;
 mod files;
 mod genius;
+#[cfg_attr(mobile, path = "hotkeys_mobile.rs")]
 mod hotkeys;
 mod lrclib;
+#[cfg_attr(mobile, path = "mini_mobile.rs")]
 mod mini;
 mod oauth;
 mod presence;
@@ -10,24 +12,25 @@ mod proxy;
 mod state;
 mod together;
 mod translate;
+#[cfg_attr(mobile, path = "tray_mobile.rs")]
 mod tray;
 mod yandex;
 
 use presence::DiscordState;
 use state::AppState;
+#[cfg(desktop)]
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .register_asynchronous_uri_scheme_protocol(proxy::SCHEME, |_app, request, responder| {
-            proxy::handle(request, responder);
-        })
-        .manage(AppState::default())
-        .manage(DiscordState::default())
-        .manage(together::TogetherState::default())
-        .manage(together::relay::RelayState::default())
+    let builder = tauri::Builder::default();
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_global_shortcut::Builder::new().build());
+    #[cfg(mobile)]
+    let builder = builder.plugin(tauri_plugin_opener::init());
+
+    #[cfg(desktop)]
+    let builder = builder
         .setup(|app| {
             for (_, window) in app.webview_windows() {
                 if let Ok(icon) =
@@ -46,7 +49,16 @@ pub fn run() {
                     tray::hide(window.app_handle());
                 }
             }
+        });
+
+    builder
+        .register_asynchronous_uri_scheme_protocol(proxy::SCHEME, |_app, request, responder| {
+            proxy::handle(request, responder);
         })
+        .manage(AppState::default())
+        .manage(DiscordState::default())
+        .manage(together::TogetherState::default())
+        .manage(together::relay::RelayState::default())
         .invoke_handler(tauri::generate_handler![
             commands::prefetch_stream,
             commands::clear_stream_cache,

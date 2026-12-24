@@ -1,4 +1,5 @@
 import { defineBoot } from "#q-app/wrappers";
+import { isMobile } from "@/lib/platform";
 
 function isEditable(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
@@ -7,6 +8,8 @@ function isEditable(target: EventTarget | null): boolean {
 }
 
 export default defineBoot(() => {
+  document.documentElement.classList.toggle("mobile", isMobile);
+
   document.addEventListener(
     "contextmenu",
     (event) => {

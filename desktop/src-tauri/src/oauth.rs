@@ -36,7 +36,14 @@ struct TokenResp {
     error_description: Option<String>,
 }
 
-fn open_in_browser(url: &str) {
+#[cfg(mobile)]
+fn open_in_browser(app: &AppHandle, url: &str) {
+    use tauri_plugin_opener::OpenerExt;
+    let _ = app.opener().open_url(url, None::<&str>);
+}
+
+#[cfg(desktop)]
+fn open_in_browser(_app: &AppHandle, url: &str) {
     #[cfg(target_os = "windows")]
     let _ = std::process::Command::new("cmd")
         .args(["/C", "start", "", url])
@@ -78,7 +85,7 @@ pub async fn oauth_device_start(app: AppHandle) -> Result<DeviceInfo, String> {
     let poll_interval = data.interval.unwrap_or(5).max(1);
     let expires_in = data.expires_in.unwrap_or(300);
 
-    open_in_browser(&verification_url);
+    open_in_browser(&app, &verification_url);
 
     let generation = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     let info = DeviceInfo {

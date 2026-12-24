@@ -9,7 +9,7 @@
       disliked: isDisliked,
     }"
     :data-track-index="index"
-    @dblclick="emit('play')"
+    @dblclick="onDoubleClick"
     @click="onRowClick"
   >
     <div
@@ -143,6 +143,7 @@ import Icon from "@/components/Icon.vue";
 import TrackMenu from "@/components/TrackMenu.vue";
 import type { Track } from "@/api/types";
 import { formatDuration } from "@/lib/format";
+import { isMobile } from "@/lib/platform";
 import { ensureAiArtists, isAiArtist } from "@/lib/aiTag";
 import { useLibraryStore } from "@/stores/library";
 import { usePlayerStore } from "@/stores/player/index";
@@ -181,7 +182,17 @@ const emit = defineEmits<{
   toggleSelect: [MouseEvent];
 }>();
 
+function onDoubleClick() {
+  if (!isMobile) emit("play");
+}
+
 function onRowClick(event: MouseEvent) {
+  // на телефоне трек запускается одним касанием
+  if (isMobile && !props.selected) {
+    const target = event.target as HTMLElement;
+    if (!target.closest("button, a, .link, .icon-btn, .handle")) onPlayClick();
+    return;
+  }
   if (!props.selectable) return;
   if (props.selected || event.ctrlKey || event.metaKey || event.shiftKey)
     emit("toggleSelect", event);

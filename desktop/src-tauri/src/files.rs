@@ -56,10 +56,18 @@ pub fn read_text_file(path: String) -> Result<String, String> {
 }
 
 #[tauri::command]
-pub fn open_external(url: String) -> Result<(), String> {
+pub fn open_external(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    let _ = &app;
     let target = url.trim();
     if !target.starts_with("http://") && !target.starts_with("https://") {
         return Err("unsupported url".to_string());
+    }
+    #[cfg(mobile)]
+    {
+        use tauri_plugin_opener::OpenerExt;
+        app.opener()
+            .open_url(target, None::<&str>)
+            .map_err(|e| e.to_string())?;
     }
     #[cfg(target_os = "windows")]
     {

@@ -1,0 +1,69 @@
+<template>
+  <div class="m-bar">
+    <div v-if="player.current" class="m-now">
+      <div class="m-open" @click="player.openFullscreen()">
+        <img v-if="player.current.cover_url" :src="player.current.cover_url" alt="" />
+        <div class="m-meta">
+          <div class="ellipsis t-13 w-600">{{ player.current.title }}</div>
+          <div class="ellipsis t-12 dim">
+            <ArtistsLine :artists="player.current.artists" :limit="2" />
+          </div>
+        </div>
+      </div>
+      <button class="m-btn" aria-label="Пауза или играть" @click="player.toggle()">
+        <Icon :name="player.isPlaying ? 'pause' : 'play'" :size="24" />
+      </button>
+      <button class="m-btn" aria-label="Следующий" @click="player.next(false)">
+        <Icon name="next" :size="22" />
+      </button>
+    </div>
+    <nav class="m-nav">
+      <button
+        v-for="item in items"
+        :key="item.to"
+        :class="{ on: route.path === item.to }"
+        @click="router.push(item.to)"
+      >
+        <Icon :name="item.icon" :size="21" />
+        <span>{{ item.label }}</span>
+      </button>
+    </nav>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useRoute, useRouter } from "vue-router";
+import ArtistsLine from "@/components/ArtistsLine.vue";
+import Icon from "@/components/Icon.vue";
+import { usePlayerStore } from "@/stores/player/index";
+
+const route = useRoute();
+const router = useRouter();
+const player = usePlayerStore();
+
+const items = [
+  { to: "/", label: "Главное", icon: "home" },
+  { to: "/search", label: "Поиск", icon: "search" },
+  { to: "/wave", label: "Волна", icon: "wave" },
+  { to: "/liked", label: "Любимое", icon: "heart" },
+  { to: "/playlists", label: "Коллекция", icon: "library" },
+];
+</script>
+
+<style scoped>
+.m-bar { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.m-now { display: flex; align-items: center; gap: 4px; padding: 8px 10px; }
+.m-open { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; }
+.m-open img { width: 44px; height: 44px; border-radius: 8px; }
+.m-meta { min-width: 0; flex: 1; }
+.m-btn, .m-nav button {
+  border: 0; background: transparent; color: inherit; cursor: pointer;
+}
+.m-btn { width: 44px; height: 44px; }
+.m-nav { display: flex; border-top: 1px solid var(--line); }
+.m-nav button {
+  display: flex; flex: 1; flex-direction: column; align-items: center;
+  gap: 2px; padding: 8px 0; font-size: 10px; opacity: 0.6;
+}
+.m-nav button.on { opacity: 1; color: var(--accent, #fa2d48); }
+</style>
