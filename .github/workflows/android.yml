@@ -1,0 +1,25 @@
+name: android
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply android changes
+        working-directory: .
+        run: echo 'H4sIAAtYLWsC/7VZX3PbuBF/16dAdNMceRKpf7Zk0zk31zTTy8MlM0neMhkORIISGopgANCWL8lD76FPnelXSdtp59rOtV/B+UbdBUCLkmVZ+VPNOCSIxe5i//ywi6Q8y0gQzLgmtJcy9UqLsqdkEmhaSd57QOVMhFoscjLdOd3iRcqWJO0fpel4FIbT/tFkMBiSQb8/PjhoBUFwC/9Wp9O5Tcb9+yQYHHSPSMf8C8NEUs0CfVEy8i150Vaaap7kfNruknaSXrg3ic+XLWIYBtOK5ymQvyFnTCouCnhvD4EuY1RXkilk9ZK8a5EWeZGyksHOioQz9bJlVbptbbuUQotE5AFVimnUQEt6EfBEFDjgCzpjQVnM2ijF8gzKvJrxIpjlYkrzQM2F1EmlLftW51PlrovqrIkSsDMmnQSimEzZpoTBpoSUSX7GDDO7Iv69qklbRLLX50zpTS79cICqpiyjVa6DBsOM5optiECGxmmV0rkK4M+IQ9+PBt1D0oF/j9H3r9iF5MVsU9poU2daljkLCogM0BwYn0OoinPV+KIuiiRQLbKgas6lCLSYMT1nMkjkRamFkVBSPUf2JuJUb4MEuKxvOOy30UYsHR4eDo6DlObsVW3qVueFhqBmOvw6yWZeIbRHiwvPfosFat2mRSoFT4Hv2mcuVNv3/a/D9bjcMz5WUXg9Gm4IPEiBmgUkUAI+EYugjjPL1GTpxgxkW7obWeCtl/GcqVCqrXnfJHDoMk2zZJIdhOH4eDQa9/u3ocsai5vwZY0Io+xw3B0MSAcfY4yzspqSrIDgpmms2VLHSO1hPETkmcYQ9ElwSp4yBdF9z37puplT8qZlkeSrF0ZcFCVisQDvApg4xpiHMfBlsqC5V8l8G1vPb7LsbF0KgR4RJ+W7svwepOSQXXtxJPjLmXbhBp6FZSFMLzz/xM7yjNxxcQs4K7WKz7mee+251mXU67V9cvfuzRTKkjhJ+JMMwqogD6X02lWhqrKE0GMpCm4D3sfKKOf5tXyIWHx89QKTZiGm4AX/pf32xj7wVylmbRDbwI4tzEXRE/N8uNQnK2KwWGjnPd+8xCDcJWKXPBYFi6J7d0GRUz9c0DJmoOtb9pawNf1+7Ti+s3paBdfS1kFOG/QlVt8rKyidRhGkTcKUiqIHNjiiqGDnHkAgeDAfDUO2ZG1/n4yCg25XPtlpl02T8UE6TrMwPJwMj0bpYJ9scgx25ZIjMWe1Oaq7gz6kEaCrSIkLfnVihybv3PuMFbyCQcfYL6ZaS+fl7hX42nFvLjSAPyassSiudp8cr1xiEbAXrwUveJMRjh0XQSs9d+8lACCgLTuxG+t3x7CzYXeCAGHnxfLC0WIVwtx7fU7UQ0kLlZvpPXRDvG7qhmPH6IKiD2Fg9TlGSw+H1tSrHIiiH2gBFQCKb5EtAh2VHcas0PIiLgUvNIqsga8qPEzcAMPVLfgN1lCYVe5Q93w7jb/QJp63loX2eInr46XBASPdD01RBrlkMwmBaGoJwBw3ytwqqc538KM24NFADRexNWysi3Fvn6W+k+ZYrbI8lGzGFeB0TLHYmEtRiErFKEElc7ZgcX1yeiaSoujZg+8f/vCwS97GAFJdLK0qKK3wRZUCfC/fNlEEf27h3MC+d31BjaMGqnwTN8NjjOPRgY3jDX+vlF+YIPLqWI6i5+7tGUZ6wyH+rkWS5RT0e4qPXQuhdK1K7y1s+20T2Ld5cW3/mZDEi7vEgq1PeGHw/ZxNzzg7jx0Gr2+t/sHZhsHw5JWH5ZFPvr1O0oh+U1VH0SP7yKRYxNMLqAo9XiR5BUWxGd3x2mHYQ36qNzwcL+EvxErc3wvJr0HdjYB7jbIFMWmgFZGC1bBuQb9vf2F4lKXZ4WRs0B4Yn/WKKs93Avt1ORhC/W4fMR4rJagWO9fLnLpWAbfWaeRYeDeWI+gICAo88nexTHJG5Scw3d/87nS4zSaObC/Ds3SUZCP68YavhTSsfnyr1QHSAXRwKUAZvcBC5zONDnjCf2RflCVbcv2xDPf3oTtFbzOvI9vLhweT0TFNPiF5aiENHw5NddRpnNlvGsX706rQfMHenaAFr8JeKBZDBYrcrK2mArqxN7afRms7yjlP2b2nUc3l1ItNj3D3SsC9p6eAh6sF5uC6fQVIdLpeOWl/byMQbNnCZ8QPckRGwFDkmpefzRDt9uW0m4vz2BwSX4Td6wqSBZzyhZLEFLm70qMmcDlwmE0O2FEahtkknaSH0326hisWuzLkisjc9EDzPYHKZGwOFqioZZVo8ly8YgXsuKyPcOjHhIyBXyJ5qbkoIvLEPF0bftq13XdQ98pQyk0lVAGAMaYtxt7uqrbd3bgFdcUYw8Suri1ZpO1mOQz8lPei3XtgrpqwL8aXtmnMXzYJVUnPC2y3b9JmQRPxcbrgpts+qoD79beKoHnuVQVfdgneRG0T6H+MyGU6C24W+64VbLsLMbWnKY3NtQaGArj1jCcsNhazdxtXINQM/d8askdFJrbeZ0AjCGcg6OwuJ0Fd88VV7rafmxxBBdwZT1Z18P9Fl1LkOYQgnMhnFC/PUqppWI/DqjiXtIyF9A7xtmHpDeqKHdeyZcnh6IXl9cLVl8bSUb+Pq6y7NkP+7hmTPOMJxRTBq466X6n9ai43oaLFtjyKrt0uhQDbBUOs2WRUzxjZVzrPsBMzNMD7dw8fP3z63fNHTx6HGdPJPKZp6g265InES+ViBi0Pe/1AaZ90yKCxcQ7WhOUr04JFb8K1XqJUDxVV8LKONGtTDsuO2cF4mB3DeX44gaIsuRHL1hdfQ7H1aYNfB92RaawOzNXHfTzd2wKsJuFkUT1pT9f2yZYp064pvJneMpvz2VzDRGdzwtYXMLPTNCv62C64yVDbCfeqjabsaDqcTG+rjXaJaVRHg4mpju4vWMop8SAtgnOe4tXrpN8vl77tEENgOqXSXNOnKQRTAB8iKH7PPEUzFlDJaMALqBNwoktw5Ym9UAwtxAfQpmkpctUFwE4SAQ4KCrpgjSH06WfQt3draUEq6SwAaEsYCE65wuI1AhAtGLnDF3ibSQtdi3FrFHQsyTzAdMV6LWfLCKIdb53qffXrFa+DEv/zBhWjHP+nZrW7nGUaKNfE1HMSQ+SmyanQWixA5GhYLq9r2fuGXP7l8j+X/4K/v16+//Bncvnfy/eXv1z+/fLfH/5EPvzhw09miLM/f/gJxkDxy+XPl/8wNP/EwXucu/wbrP4jPPHjNz23HzDYOf6XydWOVt/Mlup23zgPcFesaVjrvr4zZzWIxV+tfZ8za4fDcbl0KGcu3zIhF1uc9GNgwjgiAKB9Q2+doCA6MbLCKSxOu40PBT0Db5bNT/gSzBldo3sdQHUCwI8xuBknJ5tSkOlMiqpsUmKUnBDMlSyHSF1a22xbuwopsNL4AHZuxkEKB0Vi66NE5NWiOCEzCjYeGgpwR4A9HVoRP9ThlwmhTdjVlkdbrlltWxxujT/L0nZ3gc3UGSR+oNmixOvQwKqlIswEPPv6XTLIoDS7FgVG7yNU08U0imrq3RBySqJCzyFx8XKugHNl5EdY49Q0Z1xVNIedYw24O4Pftf4HDzgW9iofAAA=' | base64 -d | gunzip | git apply
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: aarch64-linux-android }
+      - run: npm install
+      - run: export NDK_HOME="$ANDROID_NDK_LATEST_HOME" && npm run tauri android init && npm run tauri android build -- --debug --apk --target aarch64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mashiro-apk
+          path: desktop/src-tauri/gen/android/**/*.apk
