@@ -24,7 +24,7 @@ html.mobile {
   .row-track { height: 60px; gap: 10px; padding: 0 4px; }
   .row-track > div:has(> .num-play), .row-track .duration, .row-track-dots { display: none; }
   .row-track .cover { width: 46px !important; height: 46px !important; }
-  .row-track .actions { width: auto; }
+  .row-track .actions { width: auto; visibility: visible; }
   .row-track .actions .icon-btn { width: 40px; height: 40px; }
   .select-float { bottom: 130px; max-width: calc(100vw - 20px); }
 
@@ -57,7 +57,17 @@ html.mobile {
   /* полноэкранный плеер */
   .fs-top { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
   .fs-stage, .fs-player.with-queue .fs-stage { padding: 10px 20px 32px; }
-  .fs-art { width: min(86vw, 52vh); height: min(86vw, 52vh); }
-  /* на телефоне нет наведения: кнопки плеера видны всегда */
-  .fs-art-hover { opacity: 1 !important; pointer-events: auto !important; background: rgba(0, 0, 0, 0.3); }
+  .fs-top-actions button:nth-child(3) { display: none; }
+  .fs-stage { overflow-y: auto; gap: 14px; }
+  .fs-art { width: min(80vw, 40vh); height: min(80vw, 40vh); flex: 0 0 auto; }
+  .fs-progress { width: 100%; }
+  .fs-queue { width: 100%; left: 0; right: 0; }
+  .m-controls { display: flex; width: 100%; justify-content: space-around; align-items: center; flex: 0 0 auto; }
+  .m-controls .icon-btn { width: 44px; height: 44px; }
+  .m-controls .play { width: 62px; height: 62px; }
+
+  /* на телефоне нет наведения: всё, что пряталось, видно сразу */
+  .home-card-play, .card-play { opacity: 1; transform: none; }
+  .card-pin { opacity: 1; }
+  .home-page { height: calc(100vh - 170px); }
 }

@@ -55,7 +55,7 @@
               <Icon v-else name="note" :size="72" class="faint" />
             </Transition>
 
-            <div class="fs-art-hover">
+            <div v-if="!isMobile" class="fs-art-hover">
               <div class="fs-art-row">
                 <button
                   class="fs-ctl"
@@ -140,6 +140,23 @@
               formatDuration(player.duration * 1000)
             }}</span>
           </div>
+
+          <template v-if="isMobile">
+            <div class="m-controls">
+              <PlayerButton id="shuffle" />
+              <PlayerButton id="prev" />
+              <PlayerButton id="play" />
+              <PlayerButton id="next" />
+              <PlayerButton id="repeat" />
+            </div>
+            <div class="m-controls">
+              <PlayerButton v-for="id in extraButtons" :key="id" :id="id" />
+              <button class="icon-btn" aria-label="Действия с треком">
+                <Icon name="moreH" :size="20" />
+                <TrackMenu :track="player.current" />
+              </button>
+            </div>
+          </template>
         </div>
 
         <Transition name="fs-q">
@@ -196,6 +213,9 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import ArtistsLine from "@/components/ArtistsLine.vue";
 import Icon from "@/components/Icon.vue";
+import PlayerButton from "@/components/player/PlayerButton.vue";
+import { isMobile } from "@/lib/platform";
+import type { PlayerButtonId } from "@/stores/ui/playerButtons";
 import TrackMenu from "@/components/TrackMenu.vue";
 import { formatDuration } from "@/lib/format";
 import {
@@ -205,6 +225,15 @@ import {
 } from "@/lib/window";
 import { useLibraryStore } from "@/stores/library";
 import { usePlayerStore } from "@/stores/player/index";
+
+const extraButtons: PlayerButtonId[] = [
+  "like",
+  "dislike",
+  "sleep",
+  "speed",
+  "quality",
+  "volume",
+];
 
 const player = usePlayerStore();
 const library = useLibraryStore();

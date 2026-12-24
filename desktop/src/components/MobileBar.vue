@@ -1,5 +1,10 @@
 <template>
   <div class="m-bar">
+    <div v-if="player.current" class="m-line">
+      <div
+        :style="{ width: `${Math.min(100, (player.progress / Math.max(player.duration, 1)) * 100)}%` }"
+      />
+    </div>
     <div v-if="player.current" class="m-now">
       <div class="m-open" @click="player.openFullscreen()">
         <img v-if="player.current.cover_url" :src="player.current.cover_url" alt="" />
@@ -32,14 +37,50 @@
 </template>
 
 <script setup lang="ts">
+import { computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import ArtistsLine from "@/components/ArtistsLine.vue";
 import Icon from "@/components/Icon.vue";
+import { ensureAiArtists, isAiArtist } from "@/lib/aiTag";
+import { useLibraryStore } from "@/stores/library";
 import { usePlayerStore } from "@/stores/player/index";
+import { useUiStore } from "@/stores/ui/index";
 
 const route = useRoute();
 const router = useRouter();
 const player = usePlayerStore();
+const library = useLibraryStore();
+const ui = useUiStore();
+
+// на ПК это делает PlayerBar, которого на телефоне нет:
+// без bind() не обновляются позиция и состояние плеера
+onMounted(() => {
+  player.bind();
+  void library.init();
+});
+
+const artistId = computed(() => player.current?.artists?.[0]?.id ?? null);
+const isAi = computed(() => isAiArtist(artistId.value));
+const skipped = new Set<string>();
+
+watch(
+  () => player.current?.id,
+  () => {
+    if (artistId.value) ensureAiArtists([artistId.value]);
+  },
+  { immediate: true },
+);
+
+watch(
+  () => [player.current?.id ?? null, isAi.value] as const,
+  ([id, ai]) => {
+    const action = ui.settings.aiTrackAction;
+    if (!id || !ai || action === "none" || skipped.has(id)) return;
+    skipped.add(id);
+    if (action === "dislike") void player.dislike();
+    else void player.next(true);
+  },
+);
 
 const items = [
   { to: "/", label: "Главное", icon: "home" },
@@ -51,6 +92,8 @@ const items = [
 </script>
 
 <style scoped>
+.m-line { height: 3px; background: var(--line); }
+.m-line div { height: 100%; background: var(--accent, #fa2d48); }
 .m-bar { padding-bottom: env(safe-area-inset-bottom, 0px); }
 .m-now { display: flex; align-items: center; gap: 4px; padding: 8px 10px; }
 .m-open { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; }
