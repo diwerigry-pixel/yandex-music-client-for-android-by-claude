@@ -34,6 +34,7 @@ jobs:
         run: |
           bun install
           bun run tauri android init --ci
+          python3 android/setup.py
           bun run tauri icon src-tauri/icons/256x256.png
           bun run tauri android build --debug --apk --target aarch64
 
