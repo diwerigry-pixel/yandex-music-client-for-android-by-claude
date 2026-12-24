@@ -17,7 +17,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: aarch64-linux-android }
-      - run: npm install
+      - run: npm install && npm install @tauri-apps/api@~2.11.0
       - run: export NDK_HOME="$ANDROID_NDK_LATEST_HOME" && npm run tauri android init && npm run tauri android build -- --debug --apk --target aarch64
       - uses: actions/upload-artifact@v4
         with:
