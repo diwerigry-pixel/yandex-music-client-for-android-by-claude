@@ -47,6 +47,7 @@ import { computed, onBeforeUnmount, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import ArtistsLine from "@/components/ArtistsLine.vue";
 import Icon from "@/components/Icon.vue";
+import { bindAndroidMedia } from "@/lib/androidMedia";
 import { ensureAiArtists, isAiArtist } from "@/lib/aiTag";
 import { useLibraryStore } from "@/stores/library";
 import { usePanelsStore } from "@/stores/panels";
@@ -59,6 +60,8 @@ const player = usePlayerStore();
 const library = useLibraryStore();
 const ui = useUiStore();
 const panels = usePanelsStore();
+
+bindAndroidMedia();
 
 // «Назад»: закрыть то, что открыто, потом на прошлый экран,
 // с главного выход только по двойному жесту
