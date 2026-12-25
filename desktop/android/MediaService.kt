@@ -68,6 +68,9 @@ class MediaService : Service() {
   private var wakeLock: PowerManager.WakeLock? = null
   private var coverUrl = ""
   private var cover: Bitmap? = null
+  private var shown = ""
+  // между треками плеер на секунды «не играет»: процессору нельзя засыпать
+  private val releaseLock = Runnable { wakeLock?.let { if (it.isHeld) it.release() } }
 
   override fun onBind(intent: Intent?): IBinder? = null
 
@@ -96,6 +99,7 @@ class MediaService : Service() {
     when (intent?.action) {
       "prev", "play", "pause", "next" -> MediaHub.send(intent.action!!)
     }
+    shown = ""
     render()
     return START_NOT_STICKY
   }
@@ -122,7 +126,13 @@ class MediaService : Service() {
         .build()
     )
 
-    if (now.playing) wakeLock?.acquire(60 * 60 * 1000L) else wakeLock?.let { if (it.isHeld) it.release() }
+    MediaHub.main.removeCallbacks(releaseLock)
+    if (now.playing) wakeLock?.acquire(60 * 60 * 1000L) else MediaHub.main.postDelayed(releaseLock, 90_000L)
+
+    // позиция приходит часто, а уведомление пересобираем только при изменениях
+    val key = "${now.title}|${now.artist}|${now.playing}|${cover?.hashCode()}"
+    if (key == shown) return
+    shown = key
 
     val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL) else Notification.Builder(this)
     packageManager.getLaunchIntentForPackage(packageName)?.let {
@@ -181,6 +191,7 @@ class MediaService : Service() {
   }
 
   override fun onDestroy() {
+    MediaHub.main.removeCallbacks(releaseLock)
     wakeLock?.let { if (it.isHeld) it.release() }
     session.release()
     MediaHub.service = null

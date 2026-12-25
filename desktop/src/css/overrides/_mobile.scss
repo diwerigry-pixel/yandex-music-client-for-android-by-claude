@@ -82,4 +82,14 @@ html.mobile {
   .row:has(> .col-auto > .card) > .col-auto { min-width: 0; padding: 0; }
   .row > .col-auto > .card.card { width: 100% !important; }
   .m-btn { flex: 0 0 auto; }
+
+  /* на странице поиска остаётся только её собственное поле */
+  .q-layout:has(.suggest-wrap) .topbar-search-wrap { visibility: hidden; }
+
+  /* настройки: все разделы видны сразу, без горизонтальной прокрутки */
+  .settings-page { height: calc(100vh - 195px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+  .settings-nav { max-height: 45%; overflow-y: auto; }
+  .settings-nav-list { flex-direction: row; flex-wrap: wrap; overflow: visible; }
+  .settings-nav-group { display: contents; }
+  .settings-nav .settings-nav-item { width: auto; min-height: 0; padding: 6px 9px; gap: 6px; font-size: 12px; }
 }

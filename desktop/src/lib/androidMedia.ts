@@ -33,7 +33,7 @@ export function bindAndroidMedia(): void {
       void player.seek(Number(action.slice(5)) / 1000);
   };
 
-  const send = () => {
+  const send = (stalled = false) => {
     const track = player.current;
     if (!track) return;
     window.AndroidMedia?.update(
@@ -46,22 +46,28 @@ export function bindAndroidMedia(): void {
       player.isPlaying,
       Math.round(player.progress * 1000),
       Math.round(player.duration * 1000),
-      player.playbackRate,
+      stalled ? 0 : player.playbackRate,
     );
   };
 
-  let last = 0;
   watch(
     () => [player.current?.id, player.isPlaying, player.duration],
-    send,
+    () => send(),
     { immediate: true },
   );
-  // позицию система досчитывает сама; шлём её только после перемотки
+
+  // раз в секунду сверяем время: если звук подвис, шторка тоже стоит
+  let last = -1;
+  window.setInterval(() => {
+    if (!player.isPlaying) return;
+    send(player.progress === last);
+    last = player.progress;
+  }, 1000);
+  // перемотка на паузе
   watch(
     () => player.progress,
-    (value) => {
-      if (Math.abs(value - last) > 3) send();
-      last = value;
+    () => {
+      if (!player.isPlaying) send();
     },
   );
 }

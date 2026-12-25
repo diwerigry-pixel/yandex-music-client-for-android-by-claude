@@ -22,6 +22,9 @@ methods = """
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     MediaHub.webView = webView
+    if (android.os.Build.VERSION.SDK_INT >= 26) {
+      webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
+    }
     webView.addJavascriptInterface(MediaBridge(applicationContext), "AndroidMedia")
     if (android.os.Build.VERSION.SDK_INT >= 33) {
       requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
