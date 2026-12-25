@@ -24,23 +24,39 @@ declare global {
 export function bindAndroidMedia(): void {
   const player = usePlayerStore();
 
-  // после переключения из шторки добиваемся, чтобы трек действительно заиграл
-  let retry: number | undefined;
-  const ensurePlaying = () => {
-    window.clearInterval(retry);
-    let tries = 0;
-    retry = window.setInterval(() => {
-      tries += 1;
-      if (tries > 20) window.clearInterval(retry);
-      if (player.loading) return;
-      if (player.isPlaying) window.clearInterval(retry);
+  // сколько секунд ещё добиваемся, чтобы новый трек заиграл
+  let retries = 0;
+  let stuck = 0;
+  let last = -1;
+
+  // вызывается раз в секунду из службы Android
+  const tick = () => {
+    if (player.loading) return;
+    if (retries > 0) {
+      retries -= 1;
+      if (player.isPlaying) retries = 0;
       else player.toggle();
-    }, 700);
+      return;
+    }
+    if (!player.isPlaying) return;
+    const stalled = player.progress === last;
+    last = player.progress;
+    send(stalled);
+    // звук дошёл до конца, а событие окончания не пришло
+    const atEnd =
+      player.duration > 0 && player.duration - player.progress < 1.5;
+    stuck = stalled && atEnd ? stuck + 1 : 0;
+    if (stuck >= 3) {
+      stuck = 0;
+      retries = 15;
+      void player.next(true);
+    }
   };
 
   window.__mediaAction = (action) => {
-    if (action === "pause") window.clearInterval(retry);
-    if (action === "next" || action === "prev") ensurePlaying();
+    if (action === "tick") return tick();
+    if (action === "pause") retries = 0;
+    if (action === "next" || action === "prev") retries = 15;
     if (action === "play" && !player.isPlaying) void player.toggle();
     else if (action === "pause" && player.isPlaying) void player.toggle();
     else if (action === "next") void player.next(false);
@@ -48,6 +64,17 @@ export function bindAndroidMedia(): void {
     else if (action.startsWith("seek:"))
       void player.seek(Number(action.slice(5)) / 1000);
   };
+
+  // трек доиграл сам: следующий должен заиграть без участия человека
+  watch(
+    () => player.current?.id,
+    () => {
+      const ended =
+        player.duration > 0 && player.duration - player.progress < 3;
+      if (ended) retries = 15;
+    },
+    { flush: "sync" },
+  );
 
   const send = (stalled = false) => {
     const track = player.current;
@@ -72,13 +99,6 @@ export function bindAndroidMedia(): void {
     { immediate: true },
   );
 
-  // раз в секунду сверяем время: если звук подвис, шторка тоже стоит
-  let last = -1;
-  window.setInterval(() => {
-    if (!player.isPlaying) return;
-    send(player.progress === last);
-    last = player.progress;
-  }, 1000);
   // перемотка на паузе
   watch(
     () => player.progress,

@@ -69,6 +69,15 @@ class MediaService : Service() {
   private var coverUrl = ""
   private var cover: Bitmap? = null
   private var shown = ""
+  // таймеры страницы в фоне замедляются, поэтому раз в секунду её будит служба
+  private var activeUntil = 0L
+  private val tick = object : Runnable {
+    override fun run() {
+      if (MediaHub.now?.playing == true) activeUntil = System.currentTimeMillis() + 90_000L
+      if (System.currentTimeMillis() < activeUntil) MediaHub.send("tick")
+      MediaHub.main.postDelayed(this, 1000L)
+    }
+  }
   // между треками плеер на секунды «не играет»: процессору нельзя засыпать
   private val releaseLock = Runnable { wakeLock?.let { if (it.isHeld) it.release() } }
 
@@ -93,6 +102,7 @@ class MediaService : Service() {
       .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "mashiro:playback")
       .apply { setReferenceCounted(false) }
     MediaHub.service = this
+    MediaHub.main.post(tick)
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -191,6 +201,7 @@ class MediaService : Service() {
   }
 
   override fun onDestroy() {
+    MediaHub.main.removeCallbacks(tick)
     MediaHub.main.removeCallbacks(releaseLock)
     wakeLock?.let { if (it.isHeld) it.release() }
     session.release()
