@@ -24,7 +24,23 @@ declare global {
 export function bindAndroidMedia(): void {
   const player = usePlayerStore();
 
+  // после переключения из шторки добиваемся, чтобы трек действительно заиграл
+  let retry: number | undefined;
+  const ensurePlaying = () => {
+    window.clearInterval(retry);
+    let tries = 0;
+    retry = window.setInterval(() => {
+      tries += 1;
+      if (tries > 20) window.clearInterval(retry);
+      if (player.loading) return;
+      if (player.isPlaying) window.clearInterval(retry);
+      else player.toggle();
+    }, 700);
+  };
+
   window.__mediaAction = (action) => {
+    if (action === "pause") window.clearInterval(retry);
+    if (action === "next" || action === "prev") ensurePlaying();
     if (action === "play" && !player.isPlaying) void player.toggle();
     else if (action === "pause" && player.isPlaying) void player.toggle();
     else if (action === "next") void player.next(false);

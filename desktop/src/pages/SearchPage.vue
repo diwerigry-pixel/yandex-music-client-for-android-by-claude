@@ -153,6 +153,7 @@ import { useRoute, useRouter } from "vue-router";
 import LazyTracks from "@/components/LazyTracks.vue";
 import TrackRow from "@/components/TrackRow.vue";
 import { api } from "@/api/client";
+import { searchMemory } from "@/lib/searchMemory";
 import type { Artist, SearchResult } from "@/api/types";
 import { cachedAvatar, fetchAvatars } from "@/lib/artistAvatar";
 import { usePlayerStore } from "@/stores/player/index";
@@ -166,6 +167,8 @@ const genius = useGeniusStore();
 const text = ref("");
 const result = ref<SearchResult | null>(null);
 const loading = ref(false);
+let openedQuery =
+  typeof route.query.q === "string" ? route.query.q : "";
 const avatars = ref<Record<string, string | null>>({});
 
 function avatarOf(artist: Artist): string | null {
@@ -263,6 +266,8 @@ function openPerson(id: number) {
 watch(
   () => route.query.q,
   (q) => {
+    if (route.name !== "search" && route.path !== "/search") return;
+    openedQuery = typeof q === "string" ? q : "";
     if (typeof q === "string" && q) {
       text.value = q;
       void run();
@@ -272,12 +277,22 @@ watch(
 
 onMounted(() => {
   const q = route.query.q;
+  const query = typeof q === "string" ? q : "";
+  if (searchMemory.result && query === searchMemory.query) {
+    text.value = searchMemory.text;
+    result.value = searchMemory.result;
+    void loadAvatars(result.value.artists);
+    return;
+  }
   if (typeof q === "string" && q) {
     text.value = q;
     void run();
   }
 });
 onBeforeUnmount(() => {
+  searchMemory.query = openedQuery;
+  searchMemory.text = text.value;
+  searchMemory.result = result.value;
   clearTimeout(suggestTimer);
   clearTimeout(blurTimer);
 });

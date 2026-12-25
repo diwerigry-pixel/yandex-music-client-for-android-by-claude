@@ -22,6 +22,8 @@ methods = """
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     MediaHub.webView = webView
+    // команды из шторки приходят без касания экрана
+    webView.settings.mediaPlaybackRequiresUserGesture = false
     if (android.os.Build.VERSION.SDK_INT >= 26) {
       webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
     }
